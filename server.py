@@ -280,8 +280,12 @@ def record_login_failure(database, username, ip):
         )
 
 
-def clear_login_failures(database, username):
-    database.execute('DELETE FROM login_attempts WHERE key = ?', (f'user:{username}',))
+def clear_login_failures(database, username, ip=None):
+    keys = [f'user:{username}']
+    if ip:
+        keys.append(f'ip:{ip}')
+    placeholders = ', '.join('?' for _ in keys)
+    database.execute(f'DELETE FROM login_attempts WHERE key IN ({placeholders})', keys)
 
 
 def backup_database():
@@ -1703,7 +1707,7 @@ class LedgerlyHandler(SimpleHTTPRequestHandler):
                 if not secrets.compare_digest(digest, user['password_hash']):
                     record_login_failure(database, username, client_ip)
                     return self.send_json(401, {'error': 'Invalid username or password.'})
-                clear_login_failures(database, username)
+                clear_login_failures(database, username, client_ip)
                 if not user['password_salt'].startswith('v2:'):
                     new_salt, new_digest = password_hash(password)
                     database.execute('UPDATE users SET password_hash = ?, password_salt = ? WHERE id = ?', (new_digest, new_salt, user['id']))

@@ -152,7 +152,24 @@
 
     async function requestAccount(path, username, password, extra = {}) {
       const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, ...extra }) });
-      const result = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const body = await response.text();
+      let result = {};
+      if (contentType.includes('application/json')) {
+        try {
+          result = JSON.parse(body);
+        } catch {
+          throw new Error('The server returned invalid JSON. Please try again.');
+        }
+      } else if (body.trim().startsWith('<')) {
+        throw new Error(`The account server is unavailable (HTTP ${response.status}).`);
+      } else if (body.trim()) {
+        try {
+          result = JSON.parse(body);
+        } catch {
+          throw new Error(body.trim().slice(0, 200));
+        }
+      }
       if (!response.ok) throw new Error(result.error || 'Unable to complete the request.');
       return result;
     }
