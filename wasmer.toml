@@ -1,0 +1,20 @@
+[package]
+name = "nishannish96-cpu/ledgerly-billing"
+version = "0.1.0"
+description = "Ledgerly accounting application"
+entrypoint = "ledgerly"
+
+[dependencies]
+"wasmer/python" = "^3.12.6"
+
+[fs]
+"/app" = "./"
+
+[[command]]
+name = "ledgerly"
+module = "wasmer/python:python"
+runner = "wasi"
+
+[command.annotations.wasi]
+main-args = ["-u", "/app/server.py"]
+env = ["PYTHONEXECUTABLE=/bin/python", "PYTHONPATH=/app", "PYTHONUNBUFFERED=1"]
