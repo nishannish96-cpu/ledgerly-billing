@@ -1,0 +1,11 @@
+kind: wasmer.io/App.v0
+name: ledgerly-billing
+owner: nishannish96-cpu
+package: .
+env:
+  LEDGERLY_DATABASE: "/data/ledgerly.db"
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+volumes:
+  - name: data
+    mount: /data
